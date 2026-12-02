@@ -4,7 +4,7 @@
    - Your checked products (/api/products…): the same, so offline you can still open them.
    - Everything else in /api (checking a new link, alerts…) needs the internet and isn't cached.
    - Fonts and the animation library from other sites: served from the cache, refreshed in the background. */
-const VERSION = "asol-dam-v9";
+const VERSION = "asol-dam-v10";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
@@ -73,6 +73,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin === location.origin) {
+    if (url.pathname.startsWith("/_vercel/")) return;  // Vercel Analytics: never cached
     if (url.pathname.startsWith("/api/") && !/^\/api\/products(\/\d+)?$/.test(url.pathname)) return;
     event.respondWith(freshFirst(request));
   } else if (/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/.test(url.hostname)) {
